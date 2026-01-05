@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PHISHGUARD | Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg">
+
+<nav class="nav">
+    <div class="nav-left">
+        <div class="logo-circle small">🛡️</div>
+        <div>
+            <strong>PHISHGUARD</strong>
+            <p>Detection Platform</p>
+        </div>
+    </div>
+    <div class="nav-right">
+        <span class="user">@{{ username }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2>Welcome back, <span>{{ username }}</span></h2>
+    <p class="subtitle">Enter a URL below to scan for phishing indicators</p>
+
+    <div class="scan-bar">
+        <input id="urlInput" placeholder="https://suspicious-site.com/login">
+        <button onclick="scanURL()">🛡️ Scan Website</button>
+    </div>
+
+    <!-- RESULT CARDS -->
+    <div class="cards">
+        <div class="card safe" id="safeCard">SAFE</div>
+        <div class="card suspicious" id="suspiciousCard">SUSPICIOUS</div>
+        <div class="card phishing" id="phishingCard">PHISHING</div>
+    </div>
+
+    <!-- RISK METER -->
+    <div class="meter">
+        <div id="meterFill"></div>
+    </div>
+    <p id="riskText">Risk Score: 0%</p>
+
+    <!-- DETAILS -->
+    <div id="details" class="details"></div>
+</div>
+
+<script>
+async function scanURL() {
+    const url = document.getElementById("urlInput").value;
+    const res = await fetch("/scan", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({url})
+    });
+
+    const data = await res.json();
+
+    document.getElementById("safeCard").classList.remove("active");
+    document.getElementById("suspiciousCard").classList.remove("active");
+    document.getElementById("phishingCard").classList.remove("active");
+
+    document.getElementById(data.result.toLowerCase() + "Card")
+        .classList.add("active");
+
+    document.getElementById("meterFill").style.width = data.score + "%";
+    document.getElementById("riskText").innerText =
+        `Risk Score: ${data.score}%`;
+
+    document.getElementById("details").innerHTML =
+        `<ul>${data.reasons.map(r => `<li>${r}</li>`).join("")}</ul>`;
+}
+</script>
+
+</body>
+</html>
